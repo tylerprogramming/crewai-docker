@@ -43,19 +43,28 @@ Put it in the repo root (next to `main.py`), as the root README says; the `load_
 
 ## Running the Project
 
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
+`crewai run` does not work for this crew. It runs `uv run run_crew`, which calls `fastapi_crew.main:run`, and `run(site)` needs the site to map, so the script stops with a `TypeError`.
+
+The crew is driven by the FastAPI app in the repo root. Start it as the root README describes (`docker run ...` or `uvicorn main:app --port 5000`), then:
 
 ```bash
-$ crewai run
+curl -X POST http://localhost:5000/map
 ```
 
-This command initializes the fastapi_crew Crew, assembling the agents and assigning them tasks as defined in your configuration.
+`POST /map` calls `run("https://docs.crewai.com")`. To try the crew on another site without the API, run this from the repo root (same import path `main.py` uses):
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+```bash
+python -c "from fastapi_crew.src.fastapi_crew.main import run; run('https://example.com')"
+```
+
+The researcher maps the site with Firecrawl and scrapes a few of the pages it finds; the reporting analyst turns that into `report.md`, written to the folder you started from.
 
 ## Understanding Your Crew
 
-The fastapi_crew Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+Two agents run in sequence (`config/agents.yaml`, `config/tasks.yaml`), both on `gpt-5.4-mini`:
+
+- `researcher` with the Firecrawl site mapper (`tools/custom_tool.py`) and scraper (`tools/firecrawl_scrape.py`): `research_task` maps `{site}` and scrapes the URLs.
+- `reporting_analyst`: `reporting_task` expands the scraped content into a markdown report (`output_file='report.md'` in `crew.py`).
 
 ## Support
 
