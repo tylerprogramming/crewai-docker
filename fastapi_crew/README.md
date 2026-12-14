@@ -27,7 +27,14 @@ crewai install
 ```
 ### Customizing
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+**Add both keys to a `.env` file:**
+
+```bash
+OPENAI_API_KEY=your-openai-key        # both agents use gpt-5.4-mini (config/agents.yaml)
+FIRECRAWL_API_KEY=your-firecrawl-key  # read by the map and scrape tools in src/fastapi_crew/tools/
+```
+
+Put it in the repo root (next to `main.py`), as the root README says; the `load_dotenv()` calls in `crew.py` and `main.py` search upward from `src/fastapi_crew/` and find it there. For Docker, pass the same file with `--env-file`.
 
 - Modify `src/fastapi_crew/config/agents.yaml` to define your agents
 - Modify `src/fastapi_crew/config/tasks.yaml` to define your tasks
